@@ -163,7 +163,7 @@ function finish(type,heard){
  const b=$('letter'+index);b.classList.remove('current');
  const answer=data[index][2][0];
  if(type==='correct'){correct++;b.classList.add('correct');$('feedbackSymbol').textContent='✓';$('feedbackLabel').textContent='DOĞRU!';$('feedbackLabel').style.color='#42e99a';$('feedbackAnswer').textContent='Algılanan cevap: '+heard;}
- else if(type==='pass){passed++;b.classList.add('pass');$('feedbackSymbol').textContent='→';$('feedbackLabel').textContent='PAS';$('feedbackLabel').style.color='#f4d27c';$('feedbackAnswer').textContent='Doğru cevap: '+answer;}
+ else if(type==='pass'){passed++;b.classList.add('pass');$('feedbackSymbol').textContent='→';$('feedbackLabel').textContent='PAS';$('feedbackLabel').style.color='#f4d27c';$('feedbackAnswer').textContent='Doğru cevap: '+answer;}
  else{wrong++;b.classList.add('wrong');$('feedbackSymbol').textContent='✕';$('feedbackLabel').textContent='YANLIŞ';$('feedbackLabel').style.color='#ff7777';$('feedbackAnswer').textContent='Doğru cevap: '+answer+(heard?' · Söylediğin: '+heard:'');}
  $('feedback').classList.add('show');$('passBtn').disabled=true;$('repeatBtn').disabled=true;updateScore();speakStatus('Sonraki soruya geçiliyor…');
  setTimeout(()=>{index++;showQuestion()},900);
