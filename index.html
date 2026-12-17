@@ -16,9 +16,10 @@ body{min-height:100dvh;display:flex;justify-content:center;align-items:stretch;p
 .score{font-size:13px;color:var(--muted);background:#17372f;border:1px solid #2b5145;padding:7px 11px;border-radius:30px}
 .progress{height:5px;background:#1b3931;border-radius:10px;overflow:hidden;flex:0 0 auto}
 .progress>i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
-.letters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1.5vw,9px);justify-items:center;align-content:center;flex:0 0 auto}
-.letter{width:clamp(35px,10.2vw,49px);height:clamp(35px,10.2vw,49px);border-radius:50%;border:1px solid #456458;background:#15352d;color:#e8e9df;font-size:clamp(14px,4vw,18px);font-weight:800;display:grid;place-items:center;transition:background .2s,transform .2s,border .2s;padding:0}
-.letter.current{border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 3px #e8c77822;transform:scale(1.08)}
+.letters{position:relative;width:100%;height:clamp(155px,22vh,195px);flex:0 0 auto;overflow:visible}
+.letter{position:absolute;left:50%;top:50%;width:clamp(27px,7.5vw,36px);height:clamp(27px,7.5vw,36px);border-radius:50%;border:1px solid #587568;background:linear-gradient(145deg,#1b493d,#102b25);color:#f4ead0;font-size:clamp(12px,3.3vw,16px);font-weight:850;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background .2s,transform .2s,border .2s,box-shadow .2s;padding:0;box-shadow:0 2px 7px #0005}
+.letter.current{z-index:2;transform:translate(-50%,-50%) scale(1.22)}
+.letter.current{border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 4px #e8c77833,0 0 16px #e8c77866;}
 .letter.correct{background:#16884f;border-color:#39e895;color:white}
 .letter.wrong{background:#a93434;border-color:#ff7777;color:white}
 .letter.pass{background:#79602b;border-color:#d9b65c;color:white}
@@ -50,7 +51,7 @@ body{min-height:100dvh;display:flex;justify-content:center;align-items:stretch;p
 .start-btn{width:100%;padding:16px;border:0;border-radius:15px;background:var(--gold);color:#14251d;font-weight:900;font-size:17px;margin-top:12px}
 .small-note{font-size:11px!important;color:#82978b!important}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #ef626222}}
-@media(max-height:700px){.app{gap:6px;padding:5px 0}.letter{width:clamp(32px,9vw,42px);height:clamp(32px,9vw,42px)}.question-card{padding:10px}.big-letter{font-size:38px;margin:2px 0 6px}.question{font-size:clamp(17px,4.7vw,22px)}.timer-wrap{margin-top:9px}.mic{width:50px;height:50px}.action{padding:10px}}
+@media(max-height:700px){.app{gap:5px;padding:4px 0}.letters{height:clamp(135px,20vh,165px)}.letter{width:clamp(25px,7vw,32px);height:clamp(25px,7vw,32px)}.question-card{padding:9px}.big-letter{font-size:36px;margin:2px 0 5px}.question{font-size:clamp(16px,4.5vw,21px)}.timer-wrap{margin-top:8px}.mic{width:48px;height:48px}.action{padding:9px}}
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@ body{min-height:100dvh;display:flex;justify-content:center;align-items:stretch;p
     <div class="question" id="question">Oyuna başlamak için hazır ol.</div>
     <div class="hint" id="hint">Cevabını mikrofona söyle.</div>
     <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
-    <div class="timer" id="timer">3.0</div>
+    <div class="timer" id="timer">5.0</div>
     <div class="feedback" id="feedback"><div class="symbol" id="feedbackSymbol">✓</div><div class="label" id="feedbackLabel">DOĞRU</div><div class="answer" id="feedbackAnswer"></div></div>
   </section>
   <section class="mic-area">
@@ -78,7 +79,7 @@ body{min-height:100dvh;display:flex;justify-content:center;align-items:stretch;p
   <div class="start-screen" id="startScreen">
     <div class="start-box">
       <h1>İslami Passaparola</h1>
-      <p>Her harfe ait soruyu dinle ve cevabını 3 saniye içinde mikrofona söyle. Doğru cevap yeşil, yanlış cevap kırmızı olur. İstersen PAS diyerek geçebilirsin.</p>
+      <p>Her harfe ait soruyu dinle ve cevabını 5 saniye içinde mikrofona söyle. Doğru cevap yeşil, yanlış cevap kırmızı olur. İstersen PAS diyerek geçebilirsin.</p>
       <button class="start-btn" id="startBtn">OYUNA BAŞLA</button>
       <p class="small-note">Mikrofon izni gerekir. Ses tanıma, destekleyen tarayıcılarda çalışır. En iyi sonuç için Android Chrome ve internet bağlantısı kullan.</p>
     </div>
@@ -120,21 +121,32 @@ let index=0, correct=0, wrong=0, passed=0, running=false, recognition=null, time
 const $=id=>document.getElementById(id);
 const lettersEl=$('letters');
 data.forEach((item,i)=>{const b=document.createElement('button');b.className='letter';b.textContent=item[0];b.id='letter'+i;b.setAttribute('aria-label',item[0]+' harfi');lettersEl.appendChild(b)});
+function arrangeLetters(){
+ const w=lettersEl.clientWidth, h=lettersEl.clientHeight;
+ const rx=Math.max(0,w/2-19), ry=Math.max(0,h/2-18);
+ [...lettersEl.children].forEach((b,i)=>{
+   const angle=(-Math.PI/2)+(2*Math.PI*i/data.length);
+   b.style.left=(w/2+Math.cos(angle)*rx)+'px';
+   b.style.top=(h/2+Math.sin(angle)*ry)+'px';
+ });
+}
+arrangeLetters();
+window.addEventListener('resize',arrangeLetters);
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function normalize(s){return (s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[.,!?']/g,' ').replace(/\s+/g,' ').trim()}
 function updateScore(){$('score').textContent=`Doğru: ${correct} · Yanlış: ${wrong}`;$('progress').style.width=((index)/data.length*100)+'%'}
 function stopListening(){if(recognition){try{recognition.abort()}catch(e){} recognition=null}$('mic').classList.remove('listening')}
 function speakStatus(t){$('status').textContent=t}
 function beginTimer(){
- startAt=performance.now();$('timer').textContent='3.0';$('timerBar').style.width='100%';
+ startAt=performance.now();$('timer').textContent='5.0';$('timerBar').style.width='100%';
  cancelAnimationFrame(timerRAF);
- function tick(now){if(!running||locked)return;let left=Math.max(0,3-(now-startAt)/1000);$('timer').textContent=left.toFixed(1);$('timerBar').style.width=(left/3*100)+'%';if(left<=0){finish('wrong','Süre doldu');return}timerRAF=requestAnimationFrame(tick)}
+ function tick(now){if(!running||locked)return;let left=Math.max(0,5-(now-startAt)/1000);$('timer').textContent=left.toFixed(1);$('timerBar').style.width=(left/5*100)+'%';if(left<=0){finish('wrong','Süre doldu');return}timerRAF=requestAnimationFrame(tick)}
  timerRAF=requestAnimationFrame(tick);
 }
 function showQuestion(){
  if(index>=data.length){endGame();return}
  locked=false;running=true;const [letter,q]=data[index];
- $('bigLetter').textContent=letter;$('question').textContent=q;$('hint').textContent='Cevabını 3 saniye içinde söyle.';$('feedback').classList.remove('show');
+ $('bigLetter').textContent=letter;$('question').textContent=q;$('hint').textContent='Cevabını 5 saniye içinde söyle.';$('feedback').classList.remove('show');
  document.querySelectorAll('.letter').forEach((b,i)=>b.classList.toggle('current',i===index));
  $('passBtn').disabled=false;$('repeatBtn').disabled=false;updateScore();speakStatus('Dinliyorum…');beginTimer();startListening();
 }
