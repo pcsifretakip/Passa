@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#071d19">
+<title>İslami Passaparola</title>
+<style>
+:root{--bg:#071d19;--panel:#102b25;--gold:#e8c778;--muted:#a9b9ad;--green:#20c879;--red:#ef5555}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100dvh;display:flex;justify-content:center;align-items:stretch;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+.app{width:min(100%,560px);height:100%;max-height:100dvh;display:flex;flex-direction:column;gap:clamp(7px,1.5vh,14px);padding:8px 0;min-height:0}
+.top{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.brand{font-weight:800;letter-spacing:.7px;color:var(--gold);font-size:clamp(15px,4vw,20px)}
+.score{font-size:13px;color:var(--muted);background:#17372f;border:1px solid #2b5145;padding:7px 11px;border-radius:30px}
+.progress{height:5px;background:#1b3931;border-radius:10px;overflow:hidden;flex:0 0 auto}
+.progress>i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.letters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1.5vw,9px);justify-items:center;align-content:center;flex:0 0 auto}
+.letter{width:clamp(35px,10.2vw,49px);height:clamp(35px,10.2vw,49px);border-radius:50%;border:1px solid #456458;background:#15352d;color:#e8e9df;font-size:clamp(14px,4vw,18px);font-weight:800;display:grid;place-items:center;transition:background .2s,transform .2s,border .2s;padding:0}
+.letter.current{border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 3px #e8c77822;transform:scale(1.08)}
+.letter.correct{background:#16884f;border-color:#39e895;color:white}
+.letter.wrong{background:#a93434;border-color:#ff7777;color:white}
+.letter.pass{background:#79602b;border-color:#d9b65c;color:white}
+.question-card{background:linear-gradient(145deg,#15372f,#0e2923);border:1px solid #315347;border-radius:22px;padding:clamp(14px,3.5vh,24px) 17px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}
+.big-letter{font-size:clamp(38px,10vw,58px);line-height:1.05;font-weight:900;color:var(--gold);margin:5px 0 10px}
+.question{font-size:clamp(19px,5.3vw,27px);line-height:1.3;font-weight:750;max-width:440px}
+.hint{color:var(--muted);font-size:12px;margin-top:12px}
+.timer-wrap{width:min(100%,230px);height:7px;background:#28473d;border-radius:20px;margin-top:17px;overflow:hidden}
+.timer-bar{height:100%;width:100%;background:var(--gold);transform-origin:left;transition:width .08s linear}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--gold);margin-top:7px}
+.mic-area{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+.mic{width:60px;height:60px;border-radius:50%;border:0;background:var(--gold);color:#14251d;font-size:25px;display:grid;place-items:center;box-shadow:0 6px 22px #0005}
+.mic.listening{background:#ef6262;color:white;animation:pulse 1s infinite}
+.status{font-size:12px;color:var(--muted);text-align:center;min-height:18px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 auto}
+.action{border:1px solid #456458;border-radius:14px;padding:13px 10px;background:#17372f;color:white;font-weight:800;font-size:15px}
+.action.pass-btn{background:#4b3d20;border-color:#8f7337;color:#ffe2a0}
+.action:disabled{opacity:.45}
+.feedback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#071d19eF;z-index:3;text-align:center;padding:20px}
+.feedback.show{display:flex}
+.feedback .symbol{font-size:58px;font-weight:900}
+.feedback .label{font-size:25px;font-weight:900;margin-top:4px}
+.feedback .answer{font-size:14px;color:#d1dfd6;margin-top:9px}
+.start-screen{position:absolute;inset:0;background:#071d19f5;z-index:5;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center}
+.start-box{width:100%;max-width:380px}
+.start-box h1{color:var(--gold);font-size:28px;margin:0 0 8px}
+.start-box p{color:#b7c8bd;font-size:14px;line-height:1.5}
+.start-btn{width:100%;padding:16px;border:0;border-radius:15px;background:var(--gold);color:#14251d;font-weight:900;font-size:17px;margin-top:12px}
+.small-note{font-size:11px!important;color:#82978b!important}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ef626222}}
+@media(max-height:700px){.app{gap:6px;padding:5px 0}.letter{width:clamp(32px,9vw,42px);height:clamp(32px,9vw,42px)}.question-card{padding:10px}.big-letter{font-size:38px;margin:2px 0 6px}.question{font-size:clamp(17px,4.7vw,22px)}.timer-wrap{margin-top:9px}.mic{width:50px;height:50px}.action{padding:10px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div class="brand">✦ İSLAMİ PASSAPAROLA</div><div class="score" id="score">Doğru: 0 · Yanlış: 0</div></header>
+  <div class="progress"><i id="progress"></i></div>
+  <section class="letters" id="letters" aria-label="Harfler"></section>
+  <section class="question-card">
+    <div class="kicker">SIRADAKİ HARF</div>
+    <div class="big-letter" id="bigLetter">A</div>
+    <div class="question" id="question">Oyuna başlamak için hazır ol.</div>
+    <div class="hint" id="hint">Cevabını mikrofona söyle.</div>
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="timer" id="timer">3.0</div>
+    <div class="feedback" id="feedback"><div class="symbol" id="feedbackSymbol">✓</div><div class="label" id="feedbackLabel">DOĞRU</div><div class="answer" id="feedbackAnswer"></div></div>
+  </section>
+  <section class="mic-area">
+    <button class="mic" id="mic" aria-label="Mikrofon">🎙</button>
+    <div class="status" id="status">Başlamak için aşağıdaki butona dokun.</div>
+  </section>
+  <div class="actions">
+    <button class="action pass-btn" id="passBtn">PAS →</button>
+    <button class="action" id="repeatBtn">↻ Soruyu Tekrarla</button>
+  </div>
+  <div class="start-screen" id="startScreen">
+    <div class="start-box">
+      <h1>İslami Passaparola</h1>
+      <p>Her harfe ait soruyu dinle ve cevabını 3 saniye içinde mikrofona söyle. Doğru cevap yeşil, yanlış cevap kırmızı olur. İstersen PAS diyerek geçebilirsin.</p>
+      <button class="start-btn" id="startBtn">OYUNA BAŞLA</button>
+      <p class="small-note">Mikrofon izni gerekir. Ses tanıma, destekleyen tarayıcılarda çalışır. En iyi sonuç için Android Chrome ve internet bağlantısı kullan.</p>
+    </div>
+  </div>
+</main>
+<script>
+const data = [
+ ['A','Allah’ın birliğini ifade eden inanç esasına ne denir?',['ahad','tevhit','tevhid']],
+ ['B','Bir işe başlarken “Rahman ve Rahim olan Allah’ın adıyla” anlamında söylenen ifade nedir?',['besmele']],
+ ['C','Rükûsu ve secdesi olmayan namaz hangisidir?',['cenaze namazı','cenaze']],
+ ['Ç','Bazı Müslümanların dua metni olarak taşıdığı, özellikle tasavvuf geleneğinde bilinen metne ne denir?',['çevşen']],
+ ['D','Kulun Allah’a yönelerek dilekte bulunmasına ne denir?',['dua']],
+ ['E','Namaz vakitlerini Müslümanlara duyuran çağrı nedir?',['ezan']],
+ ['F','Kur’an-ı Kerim’in ilk suresi hangisidir?',['fatiha','fatiha suresi']],
+ ['G','Boy abdesti olarak da bilinen temizlik nedir?',['gusül','gusul']],
+ ['Ğ','Bu harfle başlayan yaygın bir temel İslami kavram yoktur. PAS diyebilirsin.',['pas']],
+ ['H','Müslümanların belirli zamanda Mekke’de yerine getirdiği farz ibadet nedir?',['hac']],
+ ['I','Toplumda veya kişinin hâlinde bozulmayı düzeltme ve iyileştirme çabasına ne denir?',['ıslah','islah']],
+ ['İ','Kur’an-ı Kerim’in 112. suresi hangisidir?',['ihlas','ihlas suresi']],
+ ['J','Bu harfle başlayan yaygın bir temel İslami kavram yoktur. PAS diyebilirsin.',['pas']],
+ ['K','Müslümanların namaz kılarken yöneldiği yön nedir?',['kıble','kible']],
+ ['L','Kadir gecesinin Arapça isimlendirmesinde kullanılan “gece” kelimesi nedir?',['leylet','leyle']],
+ ['M','Müslümanların ibadet ettiği, camiden daha küçük olabilen ibadet yerine ne denir?',['mescit']],
+ ['N','Müslümanların günde beş vakit yerine getirdiği temel ibadet nedir?',['namaz']],
+ ['O','Ramazan ayında imsak vaktinden güneş batımına kadar yeme içmeden uzak durulan ibadet nedir?',['oruç']],
+ ['Ö','İslam’da mahremiyet ve giyimle ilgili temel ilkelerden biri olan, bedenin uygun şekilde kapatılmasına ne denir?',['örtünme']],
+ ['P','Allah’ın insanlar arasından seçip mesajını bildirmekle görevlendirdiği elçiye ne denir?',['peygamber']],
+ ['R','Müslümanların oruç tuttuğu hicrî ay hangisidir?',['ramazan']],
+ ['S','Namazda alnın yere konulduğu rükün nedir?',['secde']],
+ ['Ş','İslam’ın şartlarından biri olan, Allah’tan başka ilah olmadığına ve Muhammed’in O’nun elçisi olduğuna tanıklık etmeye ne denir?',['şehadet','şehâdet']],
+ ['T','Allah’ın bir ve tek olduğuna inanmayı ifade eden kavram nedir?',['tevhit','tevhid']],
+ ['U','Hac mevsimi dışında Kâbe’yi ziyaret ederek yapılan ibadete ne denir?',['umre']],
+ ['Ü','Bir peygambere inanıp onun dinine bağlı olan topluluğa ne denir?',['ümmet']],
+ ['V','Allah’ın peygamberlerine bildirdiği ilahi mesaja ne denir?',['vahiy']],
+ ['Y','Güneş battıktan sonra kılınan farz namaz hangisidir?',['yatsı']],
+ ['Z','İslam’ın beş şartından biri olan, belirli şartları taşıyan Müslümanların malından verdiği ibadet nedir?',['zekat','zekât']]
+];
+let index=0, correct=0, wrong=0, passed=0, running=false, recognition=null, timerRAF=null, startAt=0, locked=false;
+const $=id=>document.getElementById(id);
+const lettersEl=$('letters');
+data.forEach((item,i)=>{const b=document.createElement('button');b.className='letter';b.textContent=item[0];b.id='letter'+i;b.setAttribute('aria-label',item[0]+' harfi');lettersEl.appendChild(b)});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function normalize(s){return (s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[.,!?']/g,' ').replace(/\s+/g,' ').trim()}
+function updateScore(){$('score').textContent=`Doğru: ${correct} · Yanlış: ${wrong}`;$('progress').style.width=((index)/data.length*100)+'%'}
+function stopListening(){if(recognition){try{recognition.abort()}catch(e){} recognition=null}$('mic').classList.remove('listening')}
+function speakStatus(t){$('status').textContent=t}
+function beginTimer(){
+ startAt=performance.now();$('timer').textContent='3.0';$('timerBar').style.width='100%';
+ cancelAnimationFrame(timerRAF);
+ function tick(now){if(!running||locked)return;let left=Math.max(0,3-(now-startAt)/1000);$('timer').textContent=left.toFixed(1);$('timerBar').style.width=(left/3*100)+'%';if(left<=0){finish('wrong','Süre doldu');return}timerRAF=requestAnimationFrame(tick)}
+ timerRAF=requestAnimationFrame(tick);
+}
+function showQuestion(){
+ if(index>=data.length){endGame();return}
+ locked=false;running=true;const [letter,q]=data[index];
+ $('bigLetter').textContent=letter;$('question').textContent=q;$('hint').textContent='Cevabını 3 saniye içinde söyle.';$('feedback').classList.remove('show');
+ document.querySelectorAll('.letter').forEach((b,i)=>b.classList.toggle('current',i===index));
+ $('passBtn').disabled=false;$('repeatBtn').disabled=false;updateScore();speakStatus('Dinliyorum…');beginTimer();startListening();
+}
+function startListening(){
+ stopListening();
+ if(!SpeechRecognition){speakStatus('Bu tarayıcı ses tanımayı desteklemiyor. Chrome ile deneyebilirsin.');return}
+ try{
+  recognition=new SpeechRecognition();recognition.lang='tr-TR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=4;
+  recognition.onstart=()=>{$('mic').classList.add('listening');speakStatus('Mikrofon açık, cevabını söyle…')};
+  recognition.onresult=e=>{
+   let transcript='';
+   for(let i=e.resultIndex;i<e.results.length;i++){transcript+=e.results[i][0].transcript+' '}
+   const heard=normalize(transcript);
+   if(heard.includes('pas')){finish('pass','Pas geçildi');return}
+   const accepted=data[index][2].map(normalize);
+   if(accepted.some(a=>heard.includes(a)||a.includes(heard)&&heard.length>2)){finish('correct',transcript.trim());}
+   else if(e.results[e.results.length-1].isFinal){finish('wrong',transcript.trim()||'Cevap anlaşılamadı');}
+  };
+  recognition.onerror=e=>{if(running&&!locked){speakStatus(e.error==='not-allowed'?'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin ver.':'Ses algılanamadı, tekrar deneyebilirsin.')}};
+  recognition.onend=()=>{$('mic').classList.remove('listening')};
+  recognition.start();
+ }catch(e){speakStatus('Mikrofon başlatılamadı. Tekrar dene.')}
+}
+function finish(type,heard){
+ if(locked||!running)return;locked=true;running=false;cancelAnimationFrame(timerRAF);stopListening();
+ const b=$('letter'+index);b.classList.remove('current');
+ const answer=data[index][2][0];
+ if(type==='correct'){correct++;b.classList.add('correct');$('feedbackSymbol').textContent='✓';$('feedbackLabel').textContent='DOĞRU!';$('feedbackLabel').style.color='#42e99a';$('feedbackAnswer').textContent='Algılanan cevap: '+heard;}
+ else if(type==='pass){passed++;b.classList.add('pass');$('feedbackSymbol').textContent='→';$('feedbackLabel').textContent='PAS';$('feedbackLabel').style.color='#f4d27c';$('feedbackAnswer').textContent='Doğru cevap: '+answer;}
+ else{wrong++;b.classList.add('wrong');$('feedbackSymbol').textContent='✕';$('feedbackLabel').textContent='YANLIŞ';$('feedbackLabel').style.color='#ff7777';$('feedbackAnswer').textContent='Doğru cevap: '+answer+(heard?' · Söylediğin: '+heard:'');}
+ $('feedback').classList.add('show');$('passBtn').disabled=true;$('repeatBtn').disabled=true;updateScore();speakStatus('Sonraki soruya geçiliyor…');
+ setTimeout(()=>{index++;showQuestion()},900);
+}
+function endGame(){
+ running=false;stopListening();cancelAnimationFrame(timerRAF);$('bigLetter').textContent='🏁';$('question').textContent='Tebrikler, tur tamamlandı!';$('hint').textContent=`Doğru: ${correct} · Yanlış: ${wrong} · Pas: ${passed}`;$('timer').textContent='—';$('timerBar').style.width='0';$('feedback').classList.remove('show');$('passBtn').disabled=true;$('repeatBtn').disabled=true;speakStatus('Oyunu bitirdin. Yeniden başlamak için aşağıya dokun.');$('mic').textContent='↻';$('mic').onclick=restart;updateScore();$('progress').style.width='100%';
+}
+function restart(){index=0;correct=0;wrong=0;passed=0;$('mic').textContent='🎙';$('mic').onclick=null;document.querySelectorAll('.letter').forEach(b=>b.className='letter');showQuestion()}
+$('startBtn').addEventListener('click',()=>{$('startScreen').style.display='none';showQuestion()});
+$('passBtn').addEventListener('click',()=>finish('pass',''));
+$('repeatBtn').addEventListener('click',()=>{if(!running)return;startListening();});
+$('mic').addEventListener('click',()=>{if(running)startListening();});
+</script>
+</body>
+</html>
