@@ -3,137 +3,139 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#071d19">
+<meta name="theme-color" content="#0a2270">
 <title>İslami Passaparola</title>
 <style>
-:root{--bg:#071d19;--gold:#e8c778;--muted:#a9b9ad;--green:#20c879;--red:#ef5555}
+:root{--navy:#06124a;--blue:#0a2270;--blue2:#123a9e;--sky:#4cc3ff;--yellow:#ffd60a;--soft:#cfdcff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23ffd60a' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3Ccircle cx='45' cy='45' r='7'/%3E%3Cpath d='M0 0l6 6M90 0l-6 6M0 90l6-6M90 90l-6-6'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(circle at 50% 38%,var(--blue2) 0%,var(--blue) 50%,var(--navy) 100%)}
 body{display:flex;justify-content:center;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
-.app{width:min(100%,560px);height:100dvh;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:8px;min-height:0}
-.score{font-size:13px;color:var(--muted);background:#17372f;border:1px solid #2b5145;padding:6px 14px;border-radius:30px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.app{width:min(100%,560px);height:100dvh;display:flex;flex-direction:column;align-items:center;padding:8px 0 14px;gap:8px;min-height:0}
+svg{display:block}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto}
+.logo{width:30px;height:30px;color:var(--yellow)}
+.chips{display:flex;gap:6px}
+.chip{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;padding:5px 11px 5px 8px;border-radius:30px;background:#0a1c63cc;border:1px solid #3358c9;font-variant-numeric:tabular-nums}
+.chip svg{width:14px;height:14px}
+.chip.ok{color:var(--sky)}
+.chip.no{color:#9db4ff}
+.chip.ps{color:var(--yellow);border-color:#8a7410}
 .stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-.wheel{position:relative;width:min(100%,100%);height:auto;aspect-ratio:1;max-height:100%;container-type:size}
-.letter{position:absolute;width:8.4cqw;height:8.4cqw;border-radius:50%;border:1px solid #587568;background:linear-gradient(145deg,#1b493d,#102b25);color:#f4ead0;font-size:4cqw;font-weight:850;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 2px 7px #0005;user-select:none}
-.letter.current{z-index:2;transform:translate(-50%,-50%) scale(1.25);border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 4px #e8c77833,0 0 16px #e8c77866}
-.letter.correct{background:#16884f;border-color:#39e895;color:#fff}
-.letter.wrong{background:#a93434;border-color:#ff7777;color:#fff}
-.letter.pass{background:#79602b;border-color:#d9b65c;color:#fff}
+.wheel{position:relative;width:100%;aspect-ratio:1;max-height:100%;container-type:size}
+.ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.letter{position:absolute;width:8.6cqw;height:8.6cqw;border-radius:50%;border:1px solid #5b82ee;background:linear-gradient(145deg,#1f46b8,#122c80);color:var(--soft);font-size:4.1cqw;font-weight:850;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 2px 8px #0006;user-select:none}
+.letter.current{z-index:2;transform:translate(-50%,-50%) scale(1.25);border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 0 4px #ffd60a33,0 0 18px #ffd60a88}
+.letter.correct{background:linear-gradient(145deg,#3aa8ff,#1e6fe0);border-color:#a8d8ff;color:#fff}
+.letter.wrong{background:#050d2e;border-color:#2c3f8f;color:#5d70b8;overflow:hidden}
+.letter.wrong::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:2px;background:#5d70b8;transform:rotate(-45deg)}
+.letter.pass{background:var(--yellow);border-color:#fff3a0;color:#0a1a4a;box-shadow:0 0 12px #ffd60a77}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:63cqw;height:63cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6cqw}
-.big-letter{font-size:11cqw;line-height:1;font-weight:900;color:var(--gold)}
-.question{font-size:4.4cqw;line-height:1.28;font-weight:700}
-.timer{font-variant-numeric:tabular-nums;font-size:9cqw;font-weight:900;color:var(--gold);line-height:1;transition:color .2s,transform .15s}
-.timer.low{color:var(--red)}
+.big-letter{font-size:11cqw;line-height:1;font-weight:900;color:var(--yellow);text-shadow:0 0 14px #ffd60a55}
+.question{font-size:4.3cqw;line-height:1.28;font-weight:700;text-shadow:0 1px 6px #0008}
+.timer{font-variant-numeric:tabular-nums;font-size:9cqw;font-weight:900;color:var(--yellow);line-height:1;transition:color .2s,transform .15s}
+.timer.low{color:#fff;text-shadow:0 0 14px #ffd60a}
 .timer.pop{transform:scale(1.25)}
-.feedback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:var(--bg);text-align:center;padding:2cqw;border-radius:50%}
+.feedback{position:absolute;inset:-2cqw;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#123a9e,#0a2270);border-radius:50%;text-align:center;padding:5cqw}
 .feedback.show{display:flex}
-.symbol{font-size:20cqw;font-weight:900;line-height:1}
-.answer{font-size:4.4cqw;color:#d1dfd6;margin-top:2cqw;font-weight:700}
-.controls{display:flex;align-items:center;gap:14px;flex:0 0 auto}
-.mic{width:56px;height:56px;border-radius:50%;border:0;background:var(--gold);color:#14251d;font-size:24px;display:grid;place-items:center;box-shadow:0 6px 22px #0005}
-.mic.listening{background:#ef6262;color:#fff;animation:pulse 1s infinite}
-.pass-btn{height:56px;padding:0 34px;border-radius:30px;border:1px solid #8f7337;background:#4b3d20;color:#ffe2a0;font-weight:800;font-size:16px}
-.pass-btn:disabled{opacity:.45}
-.start-screen{position:absolute;inset:0;background:#071d19f5;z-index:5;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center}
+.symbol{width:22cqw;height:22cqw}
+.symbol svg{width:100%;height:100%}
+.answer{font-size:4.6cqw;color:var(--soft);margin-top:2cqw;font-weight:800}
+.answer b{color:var(--yellow)}
+.controls{display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--yellow);color:#0a1a4a;display:grid;place-items:center;box-shadow:0 6px 22px #0007;padding:0}
+.mic svg{width:30px;height:30px}
+.mic.listening{animation:pulse 1.1s infinite}
+.start-screen{position:absolute;inset:0;background:#06124af5;z-index:5;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center}
 .start-box{width:100%;max-width:380px}
-.start-box h1{color:var(--gold);font-size:28px;margin:0 0 8px}
-.start-box p{color:#b7c8bd;font-size:14px;line-height:1.5}
-.start-btn{width:100%;padding:16px;border:0;border-radius:15px;background:var(--gold);color:#14251d;font-weight:900;font-size:17px;margin-top:12px}
-@keyframes pulse{50%{box-shadow:0 0 0 10px #ef626222}}
+.start-box .logo{width:64px;height:64px;margin:0 auto 10px}
+.start-box h1{color:var(--yellow);font-size:28px;margin:0 0 8px}
+.start-box p{color:#c3d2ff;font-size:14px;line-height:1.5}
+.start-btn{width:100%;padding:16px;border:0;border-radius:15px;background:var(--yellow);color:#0a1a4a;font-weight:900;font-size:17px;margin-top:12px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #4cc3ffcc}100%{box-shadow:0 0 0 18px #4cc3ff00}}
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="score" id="score">✓ 0 · ✕ 0</div>
+  <div class="top">
+    <svg class="logo" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 3.2A9 9 0 1020.8 15 7.5 7.5 0 0115.5 3.2z"/><path d="M19.2 3.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg>
+    <div class="chips">
+      <div class="chip ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="sOk">0</span></div>
+      <div class="chip no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="sNo">0</span></div>
+      <div class="chip ps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg><span id="sPs">0</span></div>
+    </div>
+  </div>
   <div class="stage">
     <section class="wheel" id="wheel" aria-label="Harfler">
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#ffd60a" stroke-opacity=".22" stroke-width=".35" stroke-dasharray="1.2 1.6"/><circle cx="50" cy="50" r="38" fill="#06124a" fill-opacity=".45" stroke="#4c74ee" stroke-opacity=".5" stroke-width=".35"/>
+        <g fill="none" stroke="#ffd60a" stroke-opacity=".12" stroke-width=".4"><rect x="27" y="27" width="46" height="46"/><rect x="27" y="27" width="46" height="46" transform="rotate(45 50 50)"/></g></svg>
       <div class="center" id="center">
         <div class="big-letter" id="bigLetter">A</div>
         <div class="question" id="question"></div>
         <div class="timer" id="timer">5</div>
-        <div class="feedback" id="feedback"><div class="symbol" id="feedbackSymbol">✓</div><div class="answer" id="feedbackAnswer"></div></div>
+        <div class="feedback" id="feedback"><div class="symbol" id="fbIcon"></div><div class="answer" id="feedbackAnswer"></div></div>
       </div>
     </section>
   </div>
   <div class="controls">
-    <button class="mic" id="mic" aria-label="Mikrofon">🎙</button>
-    <button class="pass-btn" id="passBtn">PAS</button>
+    <button class="mic" id="mic" aria-label="Mikrofon"></button>
   </div>
   <div class="start-screen" id="startScreen">
     <div class="start-box">
+      <svg class="logo" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 3.2A9 9 0 1020.8 15 7.5 7.5 0 0115.5 3.2z"/><path d="M19.2 3.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg>
       <h1>İslami Passaparola</h1>
-      <p>Soruyu oku, cevabını 5 saniye içinde mikrofona söyle. İstersen PAS diyerek geçebilirsin.</p>
+      <p>Soruyu oku, cevabını 5 saniye içinde söyle. Bilmiyorsan “pas” de, harf sarıya dönsün.</p>
       <button class="start-btn" id="startBtn">OYUNA BAŞLA</button>
     </div>
   </div>
 </main>
 <script>
 const data = [
- ['A','Allah’ın birliğini ifade eden inanç esasına ne denir?',['ahad','tevhit','tevhid']],
- ['B','Bir işe başlarken “Rahman ve Rahim olan Allah’ın adıyla” anlamında söylenen ifade nedir?',['besmele']],
- ['C','Rükûsu ve secdesi olmayan namaz hangisidir?',['cenaze namazı','cenaze']],
- ['Ç','Bazı Müslümanların dua metni olarak taşıdığı, özellikle tasavvuf geleneğinde bilinen metne ne denir?',['çevşen']],
- ['D','Kulun Allah’a yönelerek dilekte bulunmasına ne denir?',['dua']],
- ['E','Namaz vakitlerini Müslümanlara duyuran çağrı nedir?',['ezan']],
- ['F','Kur’an-ı Kerim’in ilk suresi hangisidir?',['fatiha','fatiha suresi']],
- ['G','Boy abdesti olarak da bilinen temizlik nedir?',['gusül','gusul']],
- ['Ğ','Bu harfle başlayan yaygın bir temel İslami kavram yoktur. PAS diyebilirsin.',['pas']],
- ['H','Müslümanların belirli zamanda Mekke’de yerine getirdiği farz ibadet nedir?',['hac']],
- ['I','Toplumda veya kişinin hâlinde bozulmayı düzeltme ve iyileştirme çabasına ne denir?',['ıslah','islah']],
- ['İ','Kur’an-ı Kerim’in 112. suresi hangisidir?',['ihlas','ihlas suresi']],
- ['J','Bu harfle başlayan yaygın bir temel İslami kavram yoktur. PAS diyebilirsin.',['pas']],
- ['K','Müslümanların namaz kılarken yöneldiği yön nedir?',['kıble','kible']],
- ['L','Kadir gecesinin Arapça isimlendirmesinde kullanılan “gece” kelimesi nedir?',['leylet','leyle']],
- ['M','Müslümanların ibadet ettiği, camiden daha küçük olabilen ibadet yerine ne denir?',['mescit']],
- ['N','Müslümanların günde beş vakit yerine getirdiği temel ibadet nedir?',['namaz']],
- ['O','Ramazan ayında imsak vaktinden güneş batımına kadar yeme içmeden uzak durulan ibadet nedir?',['oruç']],
- ['Ö','İslam’da mahremiyet ve giyimle ilgili temel ilkelerden biri olan, bedenin uygun şekilde kapatılmasına ne denir?',['örtünme']],
- ['P','Allah’ın insanlar arasından seçip mesajını bildirmekle görevlendirdiği elçiye ne denir?',['peygamber']],
- ['R','Müslümanların oruç tuttuğu hicrî ay hangisidir?',['ramazan']],
- ['S','Namazda alnın yere konulduğu rükün nedir?',['secde']],
- ['Ş','İslam’ın şartlarından biri olan, Allah’tan başka ilah olmadığına ve Muhammed’in O’nun elçisi olduğuna tanıklık etmeye ne denir?',['şehadet','şehâdet']],
- ['T','Allah’ın bir ve tek olduğuna inanmayı ifade eden kavram nedir?',['tevhit','tevhid']],
- ['U','Hac mevsimi dışında Kâbe’yi ziyaret ederek yapılan ibadete ne denir?',['umre']],
- ['Ü','Bir peygambere inanıp onun dinine bağlı olan topluluğa ne denir?',['ümmet']],
- ['V','Allah’ın peygamberlerine bildirdiği ilahi mesaja ne denir?',['vahiy']],
- ['Y','Güneş battıktan sonra kılınan farz namaz hangisidir?',['yatsı']],
- ['Z','İslam’ın beş şartından biri olan, belirli şartları taşıyan Müslümanların malından verdiği ibadet nedir?',['zekat','zekât']]
+ ['A','Namazdan önce el, yüz ve ayakların yıkanmasıyla alınan temizliğe ne denir?',['abdest','abdes','apdest']],
+ ['B','Kur’an’ın ikinci ve en uzun suresi hangisidir?',['bakara','bakara suresi','bakare']],
+ ['C','Müslümanlar için haftanın en kutlu günü olan, öğle vaktinde hutbeli namaz kılınan gün hangisidir?',['cuma','cuma günü','cumaa']],
+ ['Ç','Tasavvufta nefsi terbiye etmek için kırk gün boyunca yapılan inzivaya ne denir?',['çile','cile','çile çekmek']],
+ ['D','Ahiretin karşıtı olarak, insanın içinde yaşadığı geçici hayata ne denir?',['dünya','dunya','dünyâ']],
+ ['E','Hz. Muhammed’in en yakın arkadaşı ve ilk halife kimdir?',['ebubekir','ebu bekir','ebubekir sıddık','ebu bekir sıddık','ebubekir es sıddık']],
+ ['F','Ramazan Bayramı’ndan önce yoksullara verilen sadakaya ne denir?',['fitre','fıtır','fıtır sadakası','fitre sadakası','fıtra']],
+ ['G','Gözle görülmeyen, Allah’tan başkasının bilemediği âleme ne denir?',['gayb','gayp','gaib']],
+ ['H','Hz. Muhammed’in Mekke’den Medine’ye yaptığı göçe ne denir?',['hicret','hicre']],
+ ['I','Doğru yolu göstermek, rehberlik etmek anlamına gelen kelime nedir?',['ırşad','irşad','ırşat','irşat']],
+ ['İ','Allah’a, meleklere, kitaplara, peygamberlere, ahiret gününe ve kadere inanmaya ne denir?',['iman','imân','iman esasları']],
+ ['K','Müslümanların kutsal kitabı hangisidir?',['kuran','kur’an','kuranı kerim','kur’an-ı kerim','kuran ı kerim']],
+ ['L','Sodom ve Gomora halkına gönderilen, Hz. İbrahim’in yeğeni peygamber kimdir?',['lut','lût','lüt','lot']],
+ ['M','Kâbe’nin bulunduğu kutsal şehir hangisidir?',['mekke','mekke şehri','mekka','mekke-i mükerreme']],
+ ['N','Tufan’dan önce büyük bir gemi yapan peygamber kimdir?',['nuh','nuh peygamber']],
+ ['O','Hz. Muhammed’in iki kızıyla evlendiği için “Zinnureyn” lakabını alan üçüncü halife kimdir?',['osman','osman zinnureyn']],
+ ['Ö','Her canlının mutlaka tadacağı şey nedir?',['ölüm','olum','ölmek']],
+ ['P','Temiz, arınmış anlamına gelen kelime nedir?',['pak','pâk','paklık','pak olmak']],
+ ['R','Besmelede geçen, “dünyada herkese merhamet eden” anlamındaki Allah’ın ismi nedir?',['rahman','rahmân','errahman','er-rahman']],
+ ['S','Zorluklar karşısında dayanıp şikâyet etmemeye ne denir?',['sabır','sabir','sabr']],
+ ['Ş','İnsanı Allah’ın yolundan saptırmaya çalışan varlığa ne denir?',['şeytan','seytan','şeytân']],
+ ['T','Ramazan gecelerinde yatsıdan sonra kılınan nafile namaz hangisidir?',['teravih','terâvih','teravih namazı']],
+ ['U','Okçuların yerini terk etmesiyle kaybedilen, Medine yakınındaki savaş hangisidir?',['uhud','uhut','uhud savaşı']],
+ ['Ü','Allah’ın rahmetinden hiçbir zaman kesilmemesi gereken duygu nedir?',['ümit','umut','ümid']],
+ ['V','Yatsıdan sonra kılınan, üç rekâtlık vacip namaz hangisidir?',['vitir','vitr','vitir namazı']],
+ ['Y','Büyük bir balığın karnında kalan peygamber kimdir?',['yunus','yunus peygamber']],
+ ['Z','Mekke’de Kâbe’nin yanında bulunan kutsal su kuyusu hangisidir?',['zemzem','zem zem','zemzem suyu']]
 ];
-
-const EXTRA={
- 'A':['tevhit','tevhid','vahdaniyet','ehad'],
- 'B':['besmele','besmale','bismillah','bismillahirrahmanirrahim','besmele çekmek'],
- 'C':['cenaze namazı','cenaze namazi','cenaze namaz','cenaze'],
- 'Ç':['çevşen','cevşen','cevsen','çevşen duası','cevşen duası'],
- 'D':['dua','duâ'],
- 'E':['ezan','ezân','ezanı'],
- 'F':['fatiha','fâtiha','fatiha suresi','fatihâ','el fatiha'],
- 'G':['gusül','gusul','gusl','gusül abdesti','boy abdesti'],
- 'H':['hac','hacc'],
- 'I':['ıslah','islah','ıslah etmek'],
- 'İ':['ihlas','ihlâs','ihlas suresi','ihlasi'],
- 'K':['kıble','kible','kıbla','kibla','kıbleye'],
- 'L':['leylet','leyle','leyl','leyleti'],
- 'M':['mescit','mescid','mescidi'],
- 'N':['namaz','namâz'],
- 'O':['oruç','oruc','orus','oruç tutmak'],
- 'Ö':['örtünme','ortunme','tesettür','tesettur','örtünmek'],
- 'P':['peygamber','peygember','pegamber','resul','rasul'],
- 'R':['ramazan','ramadan','ramazan ayı'],
- 'S':['secde','secde etmek','seçde'],
- 'Ş':['şehadet','şehâdet','şahadet','şehadet getirmek','şahadet getirmek','kelime i şehadet','kelime-i şehadet','kelime-i şahadet'],
- 'T':['tevhit','tevhid','tevhit inancı'],
- 'U':['umre','umra'],
- 'Ü':['ümmet','ummet'],
- 'V':['vahiy','vahy','vahyi'],
- 'Y':['yatsı','yatsi','yatsı namazı','yatsi namazi'],
- 'Z':['zekat','zekât','zekat vermek','zeka']
-};
-data.forEach(d=>{d[2]=[...new Set([...d[2],...(EXTRA[d[0]]||[])])]});
 let index=0, correct=0, wrong=0, passed=0, running=false, recognition=null, timerRAF=null, startAt=0, locked=false, lastSec=0, tickCount=0;
 const TIME=5;
 const $=id=>document.getElementById(id);
 const wheel=$('wheel');
+
+/* ---------- İKONLAR ---------- */
+const ICON={
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0014 0M12 18.5V22M8.5 22h7"/></svg>',
+ restart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 3.5v5h-5"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#4cc3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M6.5 12.5l4 4 7-8.5"/></svg>',
+ no:'<svg viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
+ pass:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M7.5 7.5l4.5 4.5-4.5 4.5M12.5 7.5l4.5 4.5-4.5 4.5"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><path d="M5 22V3"/><path d="M5 4h13l-3 4.5 3 4.5H5" fill="#ffd60a" fill-opacity=".3"/></svg>'
+};
+$('mic').innerHTML=ICON.mic;
 
 /* ---------- SESLER ---------- */
 let actx=null;
@@ -154,22 +156,9 @@ function tone(freq,dur,type,vol,delay){
  o.connect(g);g.connect(actx.destination);
  o.start(t);o.stop(t+dur+0.02);
 }
-// geri sayım: did - dit - did - dit
-function playTick(){
- const high=(tickCount%2===0);
- tone(high?1250:900,0.09,'square',0.12);
- tickCount++;
-}
-// doğru cevap: tinkk
-function playCorrect(){
- tone(1568,1.0,'sine',0.35);
- tone(2349,0.8,'sine',0.18);
- tone(3136,0.5,'sine',0.10);
-}
-function playWrong(){
- tone(170,0.35,'sawtooth',0.22);
- tone(130,0.4,'sawtooth',0.18,0.12);
-}
+function playTick(){const high=(tickCount%2===0);tone(high?1250:900,0.09,'square',0.12);tickCount++}
+function playCorrect(){tone(1568,1.0,'sine',0.35);tone(2349,0.8,'sine',0.18);tone(3136,0.5,'sine',0.10)}
+function playWrong(){tone(170,0.35,'sawtooth',0.22);tone(130,0.4,'sawtooth',0.18,0.12)}
 function playPass(){tone(600,0.12,'triangle',0.2)}
 
 /* ---------- HARFLER ---------- */
@@ -183,7 +172,6 @@ data.forEach((item,i)=>{
 
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function normalize(s){return (s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[.,!?'’\-]/g,' ').replace(/\s+/g,' ').trim()}
-
 function lev(a,b){
  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
  let prev=Array.from({length:n+1},(_,j)=>j);
@@ -210,7 +198,7 @@ function matchOne(heard,ans){
  return false;
 }
 function isPas(heard){return heard.split(' ').some(t=>t==='pas'||t==='pass'||t==='pasla'||t==='pasim')}
-function updateScore(){$('score').textContent=`✓ ${correct} · ✕ ${wrong}`}
+function updateScore(){$('sOk').textContent=correct;$('sNo').textContent=wrong;$('sPs').textContent=passed}
 function stopListening(){if(recognition){const r=recognition;recognition=null;r.onend=null;try{r.abort()}catch(e){}}$('mic').classList.remove('listening')}
 
 function setTimerText(sec){
@@ -239,7 +227,7 @@ function showQuestion(){
  $('bigLetter').textContent=letter;$('question').textContent=q;
  $('timer').style.display='';$('feedback').classList.remove('show');
  document.querySelectorAll('.letter').forEach((b,i)=>b.classList.toggle('current',i===index));
- $('passBtn').disabled=false;updateScore();beginTimer();startListening();
+ updateScore();beginTimer();startListening();
 }
 function startListening(){
  stopListening();
@@ -258,8 +246,8 @@ function startListening(){
     }
    }
    const accepted=data[index][2].map(normalize);
-   if(cands.some(isPas)&&!accepted.includes('pas')){finish('pass','');return}
    if(cands.some(c=>accepted.some(a=>matchOne(c,a)))){finish('correct',first.trim());return}
+   if(cands.some(isPas)){finish('pass','');return}
    if(e.results[e.results.length-1].isFinal){finish('wrong',first.trim())}
   };
   r.onerror=()=>{};
@@ -271,28 +259,27 @@ function finish(type,heard){
  if(locked||!running)return;locked=true;running=false;cancelAnimationFrame(timerRAF);stopListening();
  const b=$('letter'+index);b.classList.remove('current');
  const answer=data[index][2][0];
- const sym=$('feedbackSymbol'),ans=$('feedbackAnswer');
- if(type==='correct'){correct++;b.classList.add('correct');sym.textContent='✓';sym.style.color='#42e99a';ans.textContent='';playCorrect()}
- else if(type==='pass'){passed++;b.classList.add('pass');sym.textContent='→';sym.style.color='#f4d27c';ans.textContent='Cevap: '+answer;playPass()}
- else{wrong++;b.classList.add('wrong');sym.textContent='✕';sym.style.color='#ff7777';ans.textContent='Cevap: '+answer;playWrong()}
- $('feedback').classList.add('show');$('passBtn').disabled=true;updateScore();
- setTimeout(()=>{index++;showQuestion()},type==='correct'?1000:1200);
+ const ans=$('feedbackAnswer');
+ if(type==='correct'){correct++;b.classList.add('correct');$('fbIcon').innerHTML=ICON.ok;ans.innerHTML='';playCorrect()}
+ else if(type==='pass'){passed++;b.classList.add('pass');$('fbIcon').innerHTML=ICON.pass;ans.innerHTML='Cevap: <b></b>';ans.querySelector('b').textContent=answer;playPass()}
+ else{wrong++;b.classList.add('wrong');$('fbIcon').innerHTML=ICON.no;ans.innerHTML='Cevap: <b></b>';ans.querySelector('b').textContent=answer;playWrong()}
+ $('feedback').classList.add('show');updateScore();
+ setTimeout(()=>{index++;showQuestion()},type==='correct'?1000:1300);
 }
 function endGame(){
  running=false;stopListening();cancelAnimationFrame(timerRAF);
- $('bigLetter').textContent='🏁';
- $('question').textContent=`Doğru: ${correct} · Yanlış: ${wrong} · Pas: ${passed}`;
+ $('bigLetter').innerHTML='<span style="display:block;width:14cqw;height:14cqw">'+ICON.flag+'</span>';
+ $('question').textContent=`${correct} doğru · ${wrong} yanlış · ${passed} pas`;
  $('timer').style.display='none';$('feedback').classList.remove('show');
  document.querySelectorAll('.letter').forEach(b=>b.classList.remove('current'));
- $('passBtn').disabled=true;$('mic').textContent='↻';$('mic').onclick=restart;updateScore();
+ $('mic').innerHTML=ICON.restart;$('mic').onclick=restart;updateScore();
 }
 function restart(){
  initAudio();
- index=0;correct=0;wrong=0;passed=0;$('mic').textContent='🎙';$('mic').onclick=null;
+ index=0;correct=0;wrong=0;passed=0;$('mic').innerHTML=ICON.mic;$('mic').onclick=null;
  document.querySelectorAll('.letter').forEach(b=>b.className='letter');showQuestion();
 }
 $('startBtn').addEventListener('click',()=>{initAudio();$('startScreen').style.display='none';showQuestion()});
-$('passBtn').addEventListener('click',()=>finish('pass',''));
 $('mic').addEventListener('click',()=>{if(running)startListening()});
 </script>
 </body>
