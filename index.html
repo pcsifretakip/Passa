@@ -111,7 +111,7 @@ const data = [
  ['Ö','Her canlının mutlaka tadacağı şey nedir?',['ölüm','olum','ölmek']],
  ['P','Temiz, arınmış anlamına gelen kelime nedir?',['pak','pâk','paklık','pak olmak']],
  ['R','Besmelede geçen, “dünyada herkese merhamet eden” anlamındaki Allah’ın ismi nedir?',['rahman','rahmân','errahman','er-rahman']],
- ['S','Zorluklar karşısında dayanıp şikâyet etmemeye ne denir?',['sabır','sabir','sabr']],
+ ['S','Zorluklar karşısında dayanıp şikâyet etmemeye ne denir?',['sabır','sabir','sabr','sabrı','sabırlı','sabret']],
  ['Ş','İnsanı Allah’ın yolundan saptırmaya çalışan varlığa ne denir?',['şeytan','seytan','şeytân']],
  ['T','Ramazan gecelerinde yatsıdan sonra kılınan nafile namaz hangisidir?',['teravih','terâvih','teravih namazı']],
  ['U','Okçuların yerini terk etmesiyle kaybedilen, Medine yakınındaki savaş hangisidir?',['uhud','uhut','uhud savaşı']],
@@ -182,23 +182,27 @@ function lev(a,b){
  return prev[n];
 }
 function maxDist(len){return len<=3?0:len<=6?1:len<=9?2:3}
-function matchOne(heard,ans){
- if(!heard||!ans)return false;
- if(heard.includes(ans))return true;
- if(heard.length>=4&&heard.length>=ans.length*0.7&&ans.includes(heard))return true;
+function fold(s){return s.replace(/q/g,'k').replace(/w/g,'v').replace(/x/g,'h').replace(/p/g,'b').replace(/t/g,'d').replace(/k/g,'g').replace(/o/g,'u').replace(/e/g,'i').replace(/(\S)\1+/g,'$1')}
+function matchOne(h0,a0){
+ if(!h0||!a0)return false;
+ const heard=fold(h0), ans=fold(a0);
+ const hc=heard.replace(/ /g,''), ac=ans.replace(/ /g,'');
+ if(hc.includes(ac))return true;
+ if(hc.length>=4&&hc.length>=ac.length*0.7&&ac.includes(hc))return true;
+ const d=maxDist(ac.length);
+ if(lev(hc,ac)<=d)return true;
  const need=ans.split(' ').length, toks=heard.split(' ');
- const d=maxDist(ans.replace(/ /g,'').length);
  for(let n=Math.max(1,need-1);n<=need+1;n++){
   for(let i=0;i+n<=toks.length;i++){
-   const w=toks.slice(i,i+n).join(' ');
-   if(lev(w,ans)<=d)return true;
+   const w=toks.slice(i,i+n).join('');
+   if(lev(w,ac)<=d)return true;
   }
  }
  return false;
 }
-function isPas(heard){return heard.split(' ').some(t=>t==='pas'||t==='pass'||t==='pasla'||t==='pasim')}
+function isPas(heard){return heard.split(' ').some(t=>t==='pas'||t==='pass'||t==='pasla'||t==='pasim'||t==='paz'||t==='bas')}
 function updateScore(){$('sOk').textContent=correct;$('sNo').textContent=wrong;$('sPs').textContent=passed}
-function stopListening(){if(recognition){const r=recognition;recognition=null;r.onend=null;try{r.abort()}catch(e){}}$('mic').classList.remove('listening')}
+function stopListening(){if(recognition){const r=recognition;recognition=null;r.onend=null;r.onresult=null;try{r.abort()}catch(e){}}$('mic').classList.remove('listening')}
 
 function setTimerText(sec){
  const el=$('timer');
@@ -235,7 +239,7 @@ function startListening(){
   const r=new SpeechRecognition();recognition=r;
   r.lang='tr-TR';r.continuous=false;r.interimResults=true;r.maxAlternatives=6;
   r.onstart=()=>{$('mic').classList.add('listening')};
-  r.onresult=e=>{
+  r.onresult=e=>{if(recognition!==r)return;
    const cands=[];let first='';
    for(let i=e.resultIndex;i<e.results.length;i++){
     for(let j=0;j<e.results[i].length;j++){
@@ -260,10 +264,10 @@ function finish(type,heard){
  const answer=data[index][2][0];
  const ans=$('feedbackAnswer');
  if(type==='correct'){correct++;b.classList.add('correct');$('fbIcon').innerHTML=ICON.ok;ans.innerHTML='';playCorrect()}
- else if(type==='pass'){passed++;b.classList.add('pass');$('fbIcon').innerHTML=ICON.pass;ans.innerHTML='Cevap: <b></b>';ans.querySelector('b').textContent=answer;playPass()}
+ else if(type==='pass'){passed++;b.classList.add('pass');playPass()}
  else{wrong++;b.classList.add('wrong');$('fbIcon').innerHTML=ICON.no;ans.innerHTML='Cevap: <b></b>';ans.querySelector('b').textContent=answer;playWrong()}
- $('feedback').classList.add('show');updateScore();
- setTimeout(()=>{index++;showQuestion()},type==='correct'?1000:1300);
+ if(type!=='pass')$('feedback').classList.add('show');updateScore();
+ setTimeout(()=>{index++;showQuestion()},type==='correct'?1000:type==='pass'?450:1300);
 }
 function endGame(){
  running=false;stopListening();cancelAnimationFrame(timerRAF);
