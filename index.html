@@ -66,6 +66,12 @@ svg{display:block}
 .modal-box p{margin:0 0 8px;color:#dbe6ff;font-size:14.5px;line-height:1.5;text-align:left}
 .modal-box p b{color:#fff}
 .cam-ph{background:radial-gradient(circle at 50% 35%,#2b55c9,#10286f)!important;color:#9db8ff!important}
+.qpanel.incircle{background:none;border:0;min-height:0;width:auto;max-width:100%;flex-direction:column;gap:1.4cqw;padding:0 3cqw;text-align:center}
+.incircle .big-letter{flex:none;width:auto;height:auto;border:0;border-radius:0;font-size:11cqw}
+.incircle .big-letter svg{width:14cqw;height:14cqw}
+.incircle .question{flex:none;font-size:4.3cqw;text-align:center;text-shadow:0 1px 6px #0008}
+.nocam .cam-ph,.nocam #cam{display:none!important}
+.nocam .timer{position:static;margin:0;width:auto;padding:0;background:none;font-size:9cqw}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #4cc3ffcc}100%{box-shadow:0 0 0 18px #4cc3ff00}}
 </style>
 </head>
@@ -107,8 +113,9 @@ svg{display:block}
     <div class="modal-box">
       <h2>Kamera izni</h2>
       <p>İzin verirseniz <b>ön kameranız açılır</b> ve yarışma başlar.</p>
-      <p>İzin vermezseniz <b>profil resmi</b> görünür ve yarışma onunla devam edilir.</p>
-      <button class="start-btn" id="camOk">DEVAM</button>
+      <p>İzin vermezseniz kamera açılmaz, <b>sorular çemberin içinde</b> görünür ve yarışma öyle devam eder.</p>
+      <button class="start-btn" id="camOk">KAMERAYA İZİN VER</button>
+      <button class="start-btn" id="camNo" style="background:#2b55c9;color:#fff;margin-top:10px">İZİN VERME</button>
     </div>
   </div>
 </main>
@@ -232,11 +239,12 @@ function isPas(heard){
 }
 async function startCamera(){
  try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:640}},audio:false});
   const v=$('cam');v.srcObject=st;v.style.display='block';
   v.play().catch(()=>{});
- }catch(e){}
+  return true;
+ }catch(e){return false}
 }
 function updateScore(){$('sOk').textContent=correct;$('sNo').textContent=wrong;$('sPs').textContent=passed}
 function stopListening(){if(recognition){const r=recognition;recognition=null;r.onend=null;r.onresult=null;try{r.abort()}catch(e){}}$('mic').classList.remove('listening')}
@@ -322,10 +330,20 @@ function restart(){
 $('startBtn').addEventListener('click',()=>{initAudio();$('camModal').classList.add('show')});
 $('camOk').addEventListener('click',async()=>{
  initAudio();
- const b=$('camOk');b.disabled=true;b.textContent='Bekleniyor...';
- await startCamera();
+ const b=$('camOk');b.disabled=true;$('camNo').disabled=true;b.textContent='Bekleniyor...';
+ const ok=await startCamera();
+ if(!ok)useCircleLayout();
  $('camModal').classList.remove('show');$('startScreen').style.display='none';showQuestion();
 });
+$('camNo').addEventListener('click',()=>{
+ initAudio();useCircleLayout();
+ $('camModal').classList.remove('show');$('startScreen').style.display='none';showQuestion();
+});
+function useCircleLayout(){
+ document.body.classList.add('nocam');
+ const q=document.querySelector('.qpanel');q.classList.add('incircle');
+ $('center').insertBefore(q,$('timer'));
+}
 $('mic').addEventListener('click',()=>{if(running)startListening()});
 </script>
 </body>
