@@ -20,17 +20,16 @@ svg{display:block}
 .chips{display:flex;gap:6px}
 .chip{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;padding:5px 11px 5px 8px;border-radius:30px;background:#0a1c63cc;border:1px solid #3358c9;font-variant-numeric:tabular-nums}
 .chip svg{width:14px;height:14px}
-.chip.ok{color:var(--sky)}
-.chip.no{color:#9db4ff}
+.chip.ok{color:#3ee58f;border-color:#1c7a4c}
+.chip.no{color:#ff6b6b;border-color:#8a2d2d}
 .chip.ps{color:var(--yellow);border-color:#8a7410}
 .stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .wheel{position:relative;width:100%;aspect-ratio:1;max-height:100%;container-type:size}
 .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .letter{position:absolute;width:8.6cqw;height:8.6cqw;border-radius:50%;border:1px solid #5b82ee;background:linear-gradient(145deg,#1f46b8,#122c80);color:var(--soft);font-size:4.1cqw;font-weight:850;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 2px 8px #0006;user-select:none}
 .letter.current{z-index:2;transform:translate(-50%,-50%) scale(1.25);border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 0 4px #ffd60a33,0 0 18px #ffd60a88}
-.letter.correct{background:linear-gradient(145deg,#3aa8ff,#1e6fe0);border-color:#a8d8ff;color:#fff}
-.letter.wrong{background:#050d2e;border-color:#2c3f8f;color:#5d70b8;overflow:hidden}
-.letter.wrong::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:2px;background:#5d70b8;transform:rotate(-45deg)}
+.letter.correct{background:linear-gradient(145deg,#2ee08a,#12a35a);border-color:#9bf5c6;color:#fff;box-shadow:0 0 12px #2ee08a77}
+.letter.wrong{background:linear-gradient(145deg,#f15b5b,#c42a2a);border-color:#ffb0b0;color:#fff;box-shadow:0 0 12px #f15b5b77}
 .letter.pass{background:var(--yellow);border-color:#fff3a0;color:#0a1a4a;box-shadow:0 0 12px #ffd60a77}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:63cqw;height:63cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6cqw}
 .big-letter{font-size:11cqw;line-height:1;font-weight:900;color:var(--yellow);text-shadow:0 0 14px #ffd60a55}
@@ -130,8 +129,8 @@ const wheel=$('wheel');
 const ICON={
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0014 0M12 18.5V22M8.5 22h7"/></svg>',
  restart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 3.5v5h-5"/></svg>',
- ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#4cc3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M6.5 12.5l4 4 7-8.5"/></svg>',
- no:'<svg viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#3ee58f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M6.5 12.5l4 4 7-8.5"/></svg>',
+ no:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
  pass:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.6"/><path d="M7.5 7.5l4.5 4.5-4.5 4.5M12.5 7.5l4.5 4.5-4.5 4.5"/></svg>',
  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><path d="M5 22V3"/><path d="M5 4h13l-3 4.5 3 4.5H5" fill="#ffd60a" fill-opacity=".3"/></svg>'
 };
