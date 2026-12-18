@@ -59,6 +59,13 @@ svg{display:block}
 .start-box h1{color:var(--yellow);font-size:28px;margin:0 0 8px}
 .start-box p{color:#c3d2ff;font-size:14px;line-height:1.5}
 .start-btn{width:100%;padding:16px;border:0;border-radius:15px;background:var(--yellow);color:#0a1a4a;font-weight:900;font-size:17px;margin-top:12px}
+.modal{position:absolute;inset:0;z-index:8;background:#030a2ccc;display:none;align-items:center;justify-content:center;padding:22px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:360px;background:linear-gradient(160deg,#123a9e,#0a2270);border:1px solid #4c74ee;border-radius:22px;padding:22px 20px;text-align:center;box-shadow:0 12px 40px #000a}
+.modal-box h2{margin:0 0 10px;color:var(--yellow);font-size:20px}
+.modal-box p{margin:0 0 8px;color:#dbe6ff;font-size:14.5px;line-height:1.5;text-align:left}
+.modal-box p b{color:#fff}
+.cam-ph{background:radial-gradient(circle at 50% 35%,#2b55c9,#10286f)!important;color:#9db8ff!important}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #4cc3ffcc}100%{box-shadow:0 0 0 18px #4cc3ff00}}
 </style>
 </head>
@@ -78,7 +85,7 @@ svg{display:block}
       <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#ffd60a" stroke-opacity=".22" stroke-width=".35" stroke-dasharray="1.2 1.6"/><circle cx="50" cy="50" r="38" fill="#06124a" fill-opacity=".45" stroke="#4c74ee" stroke-opacity=".5" stroke-width=".35"/>
         <g fill="none" stroke="#ffd60a" stroke-opacity=".12" stroke-width=".4"><rect x="27" y="27" width="46" height="46"/><rect x="27" y="27" width="46" height="46" transform="rotate(45 50 50)"/></g></svg>
       <div class="center" id="center">
-        <div class="cam-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0115 0"/></svg></div>
+        <div class="cam-ph"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4.2"/><path d="M3.8 22a8.2 8.2 0 0116.4 0z"/></svg></div>
         <video id="cam" autoplay playsinline muted></video>
         <div class="timer" id="timer">5</div>
         <div class="feedback" id="feedback"><div class="symbol" id="fbIcon"></div><div class="answer" id="feedbackAnswer"></div></div>
@@ -94,6 +101,14 @@ svg{display:block}
       <h1>İslami Passaparola</h1>
       <p>Soruyu oku, cevabını 5 saniye içinde söyle. Bilmiyorsan “pas” de, harf sarıya dönsün. Oyunda yüzün görünsün diye kamera izni istenecek.</p>
       <button class="start-btn" id="startBtn">OYUNA BAŞLA</button>
+    </div>
+  </div>
+  <div class="modal" id="camModal">
+    <div class="modal-box">
+      <h2>Kamera izni</h2>
+      <p>İzin verirseniz <b>ön kameranız açılır</b> ve yarışma başlar.</p>
+      <p>İzin vermezseniz <b>profil resmi</b> görünür ve yarışma onunla devam edilir.</p>
+      <button class="start-btn" id="camOk">DEVAM</button>
     </div>
   </div>
 </main>
@@ -207,12 +222,13 @@ function matchOne(h0,a0){
  }
  return false;
 }
-const PAS_RE=/^[pbf][aeiou]{1,2}[sz]{1,3}[a-z]{0,2}$/;
+const PAS_RE=/^[pbfv][aeiou]{0,2}r?[sz]{1,3}[a-z]{0,2}$/;
+function pasTok(t){return t.length>=2&&t.length<=6&&(PAS_RE.test(t)||lev(t,'pas')<=1)}
 function isPas(heard){
  if(!heard)return false;
- if(heard.split(' ').some(t=>PAS_RE.test(t)))return true;
+ if(heard.split(' ').some(pasTok))return true;
  const c=heard.replace(/ /g,'');
- return c.length<=5&&PAS_RE.test(c);
+ return c.length<=6&&pasTok(c);
 }
 async function startCamera(){
  try{
@@ -258,7 +274,7 @@ function startListening(){
  if(!SpeechRecognition)return;
  try{
   const r=new SpeechRecognition();recognition=r;
-  r.lang='tr-TR';r.continuous=false;r.interimResults=true;r.maxAlternatives=6;
+  r.lang='tr-TR';r.continuous=true;r.interimResults=true;r.maxAlternatives=10;
   r.onstart=()=>{$('mic').classList.add('listening')};
   r.onresult=e=>{if(recognition!==r)return;
    const cands=[];let first='';
@@ -272,7 +288,7 @@ function startListening(){
    const accepted=data[index][2].map(normalize);
    if(cands.some(c=>accepted.some(a=>matchOne(c,a)))){finish('correct',first.trim());return}
    if(cands.some(isPas)){finish('pass','');return}
-   if(e.results[e.results.length-1].isFinal){finish('wrong',first.trim())}
+   if(e.results[e.results.length-1].isFinal){const f=normalize(first);if(f&&f.length<=4&&f.indexOf(' ')<0)finish('pass','');else finish('wrong',first.trim())}
   };
   r.onerror=()=>{};
   r.onend=()=>{$('mic').classList.remove('listening');if(running&&!locked&&recognition===r){setTimeout(()=>{if(running&&!locked&&recognition===r)startListening()},40)}};
@@ -303,11 +319,12 @@ function restart(){
  index=0;correct=0;wrong=0;passed=0;$('mic').innerHTML=ICON.mic;$('mic').onclick=null;
  document.querySelectorAll('.letter').forEach(b=>b.className='letter');showQuestion();
 }
-$('startBtn').addEventListener('click',async()=>{
+$('startBtn').addEventListener('click',()=>{initAudio();$('camModal').classList.add('show')});
+$('camOk').addEventListener('click',async()=>{
  initAudio();
- const btn=$('startBtn');btn.disabled=true;btn.textContent='Kamera izni bekleniyor...';
+ const b=$('camOk');b.disabled=true;b.textContent='Bekleniyor...';
  await startCamera();
- $('startScreen').style.display='none';showQuestion();
+ $('camModal').classList.remove('show');$('startScreen').style.display='none';showQuestion();
 });
 $('mic').addEventListener('click',()=>{if(running)startListening()});
 </script>
