@@ -23,8 +23,9 @@ svg{display:block}
 .chip.ok{color:#3ee58f;border-color:#1c7a4c}
 .chip.no{color:#ff6b6b;border-color:#8a2d2d}
 .chip.ps{color:var(--yellow);border-color:#8a7410}
-.stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-.wheel{position:relative;width:100%;aspect-ratio:1;max-height:100%;container-type:size}
+.stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+.qpanel{flex:0 0 auto;width:100%;min-height:78px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:#0a1c63cc;border:1px solid #3358c9}
+.wheel{position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);container-type:size}
 .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .letter{position:absolute;width:8.6cqw;height:8.6cqw;border-radius:50%;border:1px solid #5b82ee;background:linear-gradient(145deg,#1f46b8,#122c80);color:var(--soft);font-size:4.1cqw;font-weight:850;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 2px 8px #0006;user-select:none}
 .letter.current{z-index:2;transform:translate(-50%,-50%) scale(1.25);border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 0 4px #ffd60a33,0 0 18px #ffd60a88}
@@ -32,12 +33,17 @@ svg{display:block}
 .letter.wrong{background:linear-gradient(145deg,#f15b5b,#c42a2a);border-color:#ffb0b0;color:#fff;box-shadow:0 0 12px #f15b5b77}
 .letter.pass{background:var(--yellow);border-color:#fff3a0;color:#0a1a4a;box-shadow:0 0 12px #ffd60a77}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:63cqw;height:63cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6cqw}
-.big-letter{font-size:11cqw;line-height:1;font-weight:900;color:var(--yellow);text-shadow:0 0 14px #ffd60a55}
-.question{font-size:4.3cqw;line-height:1.28;font-weight:700;text-shadow:0 1px 6px #0008}
-.timer{font-variant-numeric:tabular-nums;font-size:9cqw;font-weight:900;color:var(--yellow);line-height:1;transition:color .2s,transform .15s}
+.big-letter{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:2px solid var(--yellow);display:grid;place-items:center;font-size:26px;line-height:1;font-weight:900;color:var(--yellow);text-shadow:0 0 14px #ffd60a55}
+.big-letter svg{width:26px;height:26px}
+.question{flex:1;font-size:17px;line-height:1.3;font-weight:700;text-align:left}
+.cam-ph,#cam{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:.9cqw solid var(--yellow);object-fit:cover}
+.cam-ph{display:grid;place-items:center;background:#06124a;color:#4c74ee}
+.cam-ph svg{width:55%;height:55%}
+#cam{display:none;transform:scaleX(-1);background:#000}
+.timer{position:absolute;bottom:2cqw;left:50%;margin-left:-8cqw;width:16cqw;padding:1cqw 0;border-radius:10cqw;background:#06124acc;text-align:center;font-variant-numeric:tabular-nums;font-size:8cqw;font-weight:900;color:var(--yellow);line-height:1;transition:color .2s,transform .15s}
 .timer.low{color:#fff;text-shadow:0 0 14px #ffd60a}
 .timer.pop{transform:scale(1.25)}
-.feedback{position:absolute;inset:-2cqw;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#123a9e,#0a2270);border-radius:50%;text-align:center;padding:5cqw}
+.feedback{position:absolute;inset:-2cqw;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#123a9ee6,#0a2270ee);border-radius:50%;text-align:center;padding:5cqw}
 .feedback.show{display:flex}
 .symbol{width:22cqw;height:22cqw}
 .symbol svg{width:100%;height:100%}
@@ -66,13 +72,14 @@ svg{display:block}
       <div class="chip ps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg><span id="sPs">0</span></div>
     </div>
   </div>
+  <div class="qpanel"><div class="big-letter" id="bigLetter">A</div><div class="question" id="question"></div></div>
   <div class="stage">
     <section class="wheel" id="wheel" aria-label="Harfler">
       <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#ffd60a" stroke-opacity=".22" stroke-width=".35" stroke-dasharray="1.2 1.6"/><circle cx="50" cy="50" r="38" fill="#06124a" fill-opacity=".45" stroke="#4c74ee" stroke-opacity=".5" stroke-width=".35"/>
         <g fill="none" stroke="#ffd60a" stroke-opacity=".12" stroke-width=".4"><rect x="27" y="27" width="46" height="46"/><rect x="27" y="27" width="46" height="46" transform="rotate(45 50 50)"/></g></svg>
       <div class="center" id="center">
-        <div class="big-letter" id="bigLetter">A</div>
-        <div class="question" id="question"></div>
+        <div class="cam-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0115 0"/></svg></div>
+        <video id="cam" autoplay playsinline muted></video>
         <div class="timer" id="timer">5</div>
         <div class="feedback" id="feedback"><div class="symbol" id="fbIcon"></div><div class="answer" id="feedbackAnswer"></div></div>
       </div>
@@ -85,7 +92,7 @@ svg{display:block}
     <div class="start-box">
       <svg class="logo" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 3.2A9 9 0 1020.8 15 7.5 7.5 0 0115.5 3.2z"/><path d="M19.2 3.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg>
       <h1>İslami Passaparola</h1>
-      <p>Soruyu oku, cevabını 5 saniye içinde söyle. Bilmiyorsan “pas” de, harf sarıya dönsün.</p>
+      <p>Soruyu oku, cevabını 5 saniye içinde söyle. Bilmiyorsan “pas” de, harf sarıya dönsün. Oyunda yüzün görünsün diye kamera izni istenecek.</p>
       <button class="start-btn" id="startBtn">OYUNA BAŞLA</button>
     </div>
   </div>
@@ -200,7 +207,21 @@ function matchOne(h0,a0){
  }
  return false;
 }
-function isPas(heard){return heard.split(' ').some(t=>t==='pas'||t==='pass'||t==='pasla'||t==='pasim'||t==='paz'||t==='bas')}
+const PAS_RE=/^[pbf][aeiou]{1,2}[sz]{1,3}[a-z]{0,2}$/;
+function isPas(heard){
+ if(!heard)return false;
+ if(heard.split(' ').some(t=>PAS_RE.test(t)))return true;
+ const c=heard.replace(/ /g,'');
+ return c.length<=5&&PAS_RE.test(c);
+}
+async function startCamera(){
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:640}},audio:false});
+  const v=$('cam');v.srcObject=st;v.style.display='block';
+  v.play().catch(()=>{});
+ }catch(e){}
+}
 function updateScore(){$('sOk').textContent=correct;$('sNo').textContent=wrong;$('sPs').textContent=passed}
 function stopListening(){if(recognition){const r=recognition;recognition=null;r.onend=null;r.onresult=null;try{r.abort()}catch(e){}}$('mic').classList.remove('listening')}
 
@@ -254,7 +275,7 @@ function startListening(){
    if(e.results[e.results.length-1].isFinal){finish('wrong',first.trim())}
   };
   r.onerror=()=>{};
-  r.onend=()=>{$('mic').classList.remove('listening');if(running&&!locked&&recognition===r){setTimeout(()=>{if(running&&!locked&&recognition===r)startListening()},150)}};
+  r.onend=()=>{$('mic').classList.remove('listening');if(running&&!locked&&recognition===r){setTimeout(()=>{if(running&&!locked&&recognition===r)startListening()},40)}};
   r.start();
  }catch(e){}
 }
@@ -271,7 +292,7 @@ function finish(type,heard){
 }
 function endGame(){
  running=false;stopListening();cancelAnimationFrame(timerRAF);
- $('bigLetter').innerHTML='<span style="display:block;width:14cqw;height:14cqw">'+ICON.flag+'</span>';
+ $('bigLetter').innerHTML=ICON.flag;
  $('question').textContent=`${correct} doğru · ${wrong} yanlış · ${passed} pas`;
  $('timer').style.display='none';$('feedback').classList.remove('show');
  document.querySelectorAll('.letter').forEach(b=>b.classList.remove('current'));
@@ -282,7 +303,12 @@ function restart(){
  index=0;correct=0;wrong=0;passed=0;$('mic').innerHTML=ICON.mic;$('mic').onclick=null;
  document.querySelectorAll('.letter').forEach(b=>b.className='letter');showQuestion();
 }
-$('startBtn').addEventListener('click',()=>{initAudio();$('startScreen').style.display='none';showQuestion()});
+$('startBtn').addEventListener('click',async()=>{
+ initAudio();
+ const btn=$('startBtn');btn.disabled=true;btn.textContent='Kamera izni bekleniyor...';
+ await startCamera();
+ $('startScreen').style.display='none';showQuestion();
+});
 $('mic').addEventListener('click',()=>{if(running)startListening()});
 </script>
 </body>
